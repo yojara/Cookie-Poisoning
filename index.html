@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Cookie Security Lab</title>
+    <style>
+        body { font-family: sans-serif; background: #1a1a1a; color: white; text-align: center; padding-top: 50px; }
+        .dashboard { border: 2px solid #333; padding: 20px; display: inline-block; border-radius: 10px; }
+        .admin-only { color: #ff4444; display: none; margin-top: 20px; border: 1px dashed red; p: 10px; }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <h1>User Dashboard</h1>
+        <p id="status">Status: Regular User</p>
+        <div id="adminPanel" class="admin-only">
+            <h2>⚠️ ADMIN CONTROL PANEL ⚠️</h2>
+            <p>Sensitive Server Data: 192.168.1.105</p>
+            <button>Reset Database</button>
+        </div>
+    </div>
+
+    <script>
+        // Check if the "role" cookie exists. If not, set it to "user".
+        if (!document.cookie.includes("role=")) {
+            document.cookie = "role=user; path=/";
+        }
+
+        // VULNERABLE LOGIC: The app trusts the cookie value directly
+        const cookies = document.cookie.split('; ');
+        const roleCookie = cookies.find(row => row.startsWith('role=')).split('=')[1];
+
+        if (roleCookie === "admin") {
+            document.getElementById('status').innerText = "Status: ADMINISTRATOR";
+            document.getElementById('adminPanel').style.display = "block";
+        }
+    </script>
+</body>
+</html>
